@@ -1,0 +1,16 @@
+<section class="admin-shell">
+    <div class="admin-shell-head">
+        <div>
+            <p class="eyebrow mb-1">Admin console</p>
+            <h4 class="mb-0">{{ title }}</h4>
+        </div>
+        <div class="admin-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-cs-outline btn-sm">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}" class="btn btn-cs-outline btn-sm">Users</a>
+            <a href="{{ url_for('admin.posts') }}" class="btn btn-cs-outline btn-sm">Posts</a>
+            <a href="{{ url_for('admin.communities') }}" class="btn btn-cs-outline btn-sm">Communities</a>
+            <a href="{{ url_for('admin.reports') }}" class="btn btn-cs-outline btn-sm">Reports</a>
+            <a href="{{ url_for('admin.statistics') }}" class="btn btn-cs-outline btn-sm">Stats</a>
+        </div>
+    </div>
+</section>

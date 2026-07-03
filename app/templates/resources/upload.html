@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Upload Resource - r/{{ community.slug }}{% endblock %}
+{% block content %}
+<div class="card-cs">
+    <div class="card-cs-header">Upload Resource for r/{{ community.slug }}</div>
+    <div class="card-cs-body">
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">{{ form.title(class="form-control-cs") }}</div>
+            <div class="mb-3">{{ form.description(class="form-control-cs", rows=3) }}</div>
+            <div class="mb-3">{{ form.category(class="form-control-cs") }}</div>
+            <div class="mb-3">{{ form.file(class="form-control-cs") }}</div>
+            <small class="text-secondary d-block mb-3">Allowed: PDF, DOCX, PPTX, ZIP (max 16MB)</small>
+            {{ form.submit(class="btn btn-cs-primary") }}
+        </form>
+    </div>
+</div>
+{% endblock %}

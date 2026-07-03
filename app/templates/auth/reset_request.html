@@ -1,0 +1,9 @@
+<!doctype html>
+<title>Reset Password - UniLink</title>
+<h1>Request Password Reset</h1>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <p>{{ form.email.label }} {{ form.email() }}</p>
+  <p>{{ form.submit() }}</p>
+</form>
+

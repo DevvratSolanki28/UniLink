@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Register - UniLink{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6">
+        <div class="text-center mb-4">
+            <h2 class="mb-2">Join UniLink</h2>
+            <p class="text-secondary">Create an account to post, comment, vote, save, chat, and join communities.</p>
+        </div>
+
+        <div class="card-cs">
+            <div class="card-cs-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control-cs", placeholder="choose a username") }}
+                        <p class="form-help-text">3-80 characters. Letters, numbers, and underscores only.</p>
+                        {% if form.username.errors %}
+                            {% for error in form.username.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control-cs", placeholder="your email") }}
+                        <p class="form-help-text">We'll send a verification link here.</p>
+                        {% if form.email.errors %}
+                            {% for error in form.email.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control-cs", placeholder="create a strong password") }}
+                        <p class="form-help-text">At least 8 characters with uppercase, lowercase, and numbers.</p>
+                        {% if form.password.errors %}
+                            {% for error in form.password.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.confirm_password.label(class="form-label") }}
+                        {{ form.confirm_password(class="form-control-cs", placeholder="confirm password") }}
+                        {% if form.confirm_password.errors %}
+                            {% for error in form.confirm_password.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-cs-primary w-100 py-2", value="Create Account") }}
+                </form>
+
+                <hr class="my-4">
+
+                <p class="text-center text-secondary mb-0">
+                    Already have an account? <a href="{{ url_for('auth.login') }}" class="link-primary fw-bold">Log in here</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4 p-3 rounded border" style="border-color: var(--border); background: var(--bg-secondary);">
+            <h6 class="mb-2">Quick Tips</h6>
+            <ul class="small mb-0 ps-3 text-secondary">
+                <li>Your username is your public identity across communities.</li>
+                <li>Join communities that match your interests.</li>
+                <li>Vote thoughtfully and keep discussions useful.</li>
+                <li>Use report tools when content breaks community rules.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros/avatar.html" import user_avatar with context %}
+{% block title %}Friends - UniLink{% endblock %}
+{% block content %}
+<section class="friends-shell">
+    <div>
+        <p class="eyebrow mb-1">Friends</p>
+        <h4 class="mb-1">Chats from people you follow</h4>
+        <p class="text-secondary mb-0">Follow public profiles, chat here, and share posts straight into a conversation.</p>
+    </div>
+</section>
+
+<div class="friends-grid">
+    <div class="card-cs">
+        <div class="card-cs-header">Following</div>
+        <div class="card-cs-body friend-list">
+            {% for follow in following %}
+            {% set friend = follow.followed %}
+            <div class="friend-card">
+                <a href="{{ url_for('auth.profile', username=friend.username) }}" class="friend-person">
+                    {{ user_avatar(friend, 'sm', 'avatar-sm') }}
+                    <span>
+                        <strong>{{ friend.display_name }}</strong>
+                        <small class="text-secondary d-block">{{ friend.bio[:70] if friend.bio else 'Public profile' }}</small>
+                    </span>
+                </a>
+                <div class="friend-actions">
+                    <a href="{{ url_for('notifications.conversation', username=friend.username) }}" class="btn btn-cs-primary btn-sm">Chat</a>
+                    <form action="{{ url_for('auth.follow_user', username=friend.username) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-cs-outline btn-sm">Unfollow</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-secondary mb-0">You are not following anyone yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card-cs">
+        <div class="card-cs-header">Followers</div>
+        <div class="card-cs-body friend-list">
+            {% for follow in followers %}
+            {% set follower = follow.follower %}
+            <a href="{{ url_for('auth.profile', username=follower.username) }}" class="friend-person friend-card">
+                {{ user_avatar(follower, 'sm', 'avatar-sm') }}
+                <span>
+                    <strong>{{ follower.display_name }}</strong>
+                    <small class="text-secondary d-block">Follows you</small>
+                </span>
+            </a>
+            {% else %}
+            <p class="text-secondary mb-0">No followers yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

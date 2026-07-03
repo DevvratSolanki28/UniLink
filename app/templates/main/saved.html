@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Saved Posts - UniLink{% endblock %}
+
+{% block content %}
+<div class="feed-header reddit-feed-header">
+    <div>
+        <h2 class="mb-1">Saved Posts</h2>
+        <p class="text-secondary mb-0">Come back to conversations, ideas, and updates you wanted to keep.</p>
+    </div>
+    <a href="{{ url_for('main.index', feed='all') }}" class="btn btn-cs-outline">Browse all posts</a>
+</div>
+
+{% for post in posts.items %}
+{% include 'partials/post_card.html' %}
+{% else %}
+<div class="empty-state">
+    <h6>No saved posts yet</h6>
+    <p class="small mb-0">Save posts from your feed to build your own reading list.</p>
+</div>
+{% endfor %}
+
+{% if posts.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if posts.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('main.saved_posts', page=posts.prev_num) }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link">Page {{ posts.page }} of {{ posts.pages }}</span>
+        </li>
+        {% if posts.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('main.saved_posts', page=posts.next_num) }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
+

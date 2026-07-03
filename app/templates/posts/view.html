@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - UniLink{% endblock %}
+
+{% block content %}
+<article class="post-card reddit-post reddit-detail">
+    <div class="post-vote reddit-vote-rail">
+        {% if current_user.is_authenticated %}
+        <form class="vote-form" action="{{ url_for('posts.vote', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="vote_type" value="1">
+            <button type="submit" class="vote-btn {% if post.user_vote(current_user) == 1 %}active-up{% endif %}" title="Upvote">&uarr;</button>
+        </form>
+        {% endif %}
+        <span class="vote-score">{{ post.score }}</span>
+        {% if current_user.is_authenticated %}
+        <form class="vote-form" action="{{ url_for('posts.vote', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="vote_type" value="-1">
+            <button type="submit" class="vote-btn down {% if post.user_vote(current_user) == -1 %}active-down{% endif %}" title="Downvote">&darr;</button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="post-content reddit-post-body">
+        <div class="post-meta">
+            <a href="{{ url_for('communities.view', slug=post.community.slug) }}" class="subreddit-link">r/{{ post.community.slug }}</a>
+            {% if post.anonymous %}
+            <span>Posted by Anonymous on {{ post.created_at.strftime('%b %d, %Y') }}</span>
+            {% else %}
+            <span>Posted by <a href="{{ url_for('auth.profile', username=post.author.username) }}">{{ post.author.display_name }}</a> on {{ post.created_at.strftime('%b %d, %Y') }}</span>
+            {% endif %}
+            <span class="post-type-badge {{ post.post_type }}">{{ post.post_type }}</span>
+            {% if post.is_locked %}<span class="post-flag">Locked</span>{% endif %}
+            {% if post.is_pinned %}<span class="post-flag">Pinned</span>{% endif %}
+        </div>
+        <h1 class="reddit-detail-title">{{ post.title }}</h1>
+        {% if post.image_filename %}
+        <img class="post-image-full" src="{{ url_for('posts.image_file', filename=post.image_filename) }}" alt="{{ post.title }}">
+        {% endif %}
+        <div class="post-rendered">{{ post.content|safe }}</div>
+        {% if post.post_type == 'poll' %}
+        {% set poll_total = post.poll_vote_count %}
+        {% set selected_option_ids = post.poll_user_option_ids(current_user) %}
+        <form class="poll-card" action="{{ url_for('posts.poll_vote', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="poll-card-head">
+                <strong>{{ post.title }}</strong>
+                <span>{% if post.poll_allows_multiple %}Multiple answers{% else %}One answer{% endif %}</span>
+            </div>
+            <div class="poll-options">
+                {% for option in post.poll_options.all() %}
+                {% set is_selected = option.id in selected_option_ids %}
+                {% set percent = option.vote_percent(poll_total) %}
+                <label class="poll-option {% if is_selected %}selected{% endif %}">
+                    <input
+                        type="{% if post.poll_allows_multiple %}checkbox{% else %}radio{% endif %}"
+                        name="option_id"
+                        value="{{ option.id }}"
+                        {% if is_selected %}checked{% endif %}
+                        {% if not current_user.is_authenticated or post.is_locked %}disabled{% endif %}
+                    >
+                    <span class="poll-option-mark"></span>
+                    <span class="poll-option-body">
+                        <span class="poll-option-row">
+                            <strong>{{ option.text }}</strong>
+                            <span>{{ percent }}%</span>
+                        </span>
+                        <span class="poll-progress">
+                            <span style="width: {{ percent }}%"></span>
+                        </span>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+            <div class="poll-footer">
+                <span>{{ poll_total }} vote{% if poll_total != 1 %}s{% endif %}</span>
+                {% if current_user.is_authenticated and not post.is_locked %}
+                <button class="btn btn-cs-primary btn-sm" type="submit">Vote</button>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}">Log in to vote</a>
+                {% endif %}
+            </div>
+        </form>
+        {% endif %}
+        <div class="post-detail-stats">
+            <span>{{ post.score }} points</span>
+            <span class="icon-stat" aria-label="{{ post.comment_count }} comment{% if post.comment_count != 1 %}s{% endif %}">
+                <span class="action-icon action-icon-comment" aria-hidden="true"></span>
+                <span aria-hidden="true">{{ post.comment_count }}</span>
+            </span>
+            <span>Posted in r/{{ post.community.slug }}</span>
+        </div>
+
+        <div class="reddit-actions mt-3">
+            <a href="#comments" class="icon-action" aria-label="{{ post.comment_count }} comment{% if post.comment_count != 1 %}s{% endif %}">
+                <span class="action-icon action-icon-comment" aria-hidden="true"></span>
+                <span class="action-count" aria-hidden="true">{{ post.comment_count }}</span>
+                <span class="visually-hidden">{{ post.comment_count }} comment{% if post.comment_count != 1 %}s{% endif %}</span>
+            </a>
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('posts.vote', post_id=post.id) }}" method="POST" class="d-inline post-like-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="vote_type" value="1">
+                <button class="link-button icon-action post-like-action {% if post.user_vote(current_user) == 1 %}saved-active{% endif %}" aria-label="{% if post.user_vote(current_user) == 1 %}Liked{% else %}Like{% endif %}">
+                    <span class="action-icon action-icon-like" aria-hidden="true"></span>
+                    <span class="visually-hidden">{% if post.user_vote(current_user) == 1 %}Liked{% else %}Like{% endif %}</span>
+                </button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="icon-action post-like-action" aria-label="Log in to like">
+                <span class="action-icon action-icon-like" aria-hidden="true"></span>
+                <span class="visually-hidden">Log in to like</span>
+            </a>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+            <button type="button" class="link-button icon-action" data-bs-toggle="modal" data-bs-target="#sharePost{{ post.id }}" aria-label="Share">
+                <span class="action-icon action-icon-share" aria-hidden="true"></span>
+                <span class="visually-hidden">Share</span>
+            </button>
+            {% else %}
+            <button type="button" class="link-button icon-action" data-copy-link="{{ url_for('posts.view', post_id=post.id, _external=True) }}" aria-label="Share">
+                <span class="action-icon action-icon-share" aria-hidden="true"></span>
+                <span class="visually-hidden">Share</span>
+            </button>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('posts.save', post_id=post.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link-button icon-action {% if post.is_saved_by(current_user) %}saved-active{% endif %}" aria-label="{% if post.is_saved_by(current_user) %}Saved{% else %}Save{% endif %}">
+                    <span class="action-icon action-icon-save" aria-hidden="true"></span>
+                    <span class="visually-hidden">{% if post.is_saved_by(current_user) %}Saved{% else %}Save{% endif %}</span>
+                </button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('communities.view', slug=post.community.slug) }}" class="icon-action community-action" aria-label="Open community">
+                <span class="action-icon action-icon-community" aria-hidden="true"></span>
+                <span class="visually-hidden">Open community</span>
+            </a>
+            {% if current_user.is_authenticated %}
+            {% if post.author_id == current_user.id %}
+            <a href="{{ url_for('posts.edit', post_id=post.id) }}">Edit</a>
+            <form action="{{ url_for('posts.delete', post_id=post.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this post?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link-button text-danger">Delete</button>
+            </form>
+            {% endif %}
+            {% if current_user.can_moderate(post.community) %}
+            <form action="{{ url_for('posts.remove', post_id=post.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link-button">Remove</button>
+            </form>
+            {% endif %}
+        {% endif %}
+        </div>
+    </div>
+</article>
+{% include 'partials/share_modal.html' %}
+
+<section class="comment-composer card-cs">
+    <div class="card-cs-body">
+        <div class="comment-section-header">
+            <div>
+                <h5 class="mb-1">Join the conversation</h5>
+                <p class="text-secondary mb-0">Share a helpful answer, ask a follow-up, or add context for the next reader.</p>
+            </div>
+        </div>
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('comments.create', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <textarea name="content" class="form-control-cs mb-2" rows="4" placeholder="What are your thoughts?" required></textarea>
+            <button type="submit" class="btn btn-cs-primary btn-sm">Comment</button>
+        </form>
+        {% else %}
+        <p class="text-secondary mb-0"><a href="{{ url_for('auth.login') }}">Log in</a> to join the conversation.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="comments-section" id="comments">
+    <h5>{{ post.comment_count }} Comment{% if post.comment_count != 1 %}s{% endif %}</h5>
+
+    {% macro render_comment(comment) %}
+    <article class="comment-item reddit-comment">
+        <div class="comment-shell">
+            {% if current_user.is_authenticated %}
+            <div class="comment-vote reddit-vote-rail">
+                <form class="vote-form" action="{{ url_for('comments.vote', comment_id=comment.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="vote_type" value="1">
+                    <button type="submit" class="vote-btn {% if comment.user_vote(current_user) == 1 %}active-up{% endif %}" title="Upvote">&uarr;</button>
+                </form>
+                <span class="vote-score">{{ comment.score }}</span>
+                <form class="vote-form" action="{{ url_for('comments.vote', comment_id=comment.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="vote_type" value="-1">
+                    <button type="submit" class="vote-btn down {% if comment.user_vote(current_user) == -1 %}active-down{% endif %}" title="Downvote">&darr;</button>
+                </form>
+            </div>
+            {% endif %}
+            <div class="comment-main">
+                <div class="comment-meta">
+                    <a href="{{ url_for('auth.profile', username=comment.author.username) }}"><strong>{{ comment.author.display_name }}</strong></a>
+                    <span>{{ comment.created_at.strftime('%b %d, %Y') }}</span>
+                    <span>{{ comment.score }} points</span>
+                </div>
+                <div class="comment-body">{{ comment.content|safe }}</div>
+                <div class="reddit-actions comment-actions">
+                    {% if current_user.is_authenticated %}
+                    <button type="button" class="link-button" data-reply-target="reply-form-{{ comment.id }}">Reply</button>
+                    {% if comment.author_id == current_user.id or current_user.can_moderate(comment.post.community) %}
+                    <form action="{{ url_for('comments.delete', comment_id=comment.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this comment?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="link-button text-danger">Delete</button>
+                    </form>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                {% if current_user.is_authenticated %}
+                <form action="{{ url_for('comments.create', post_id=post.id) }}" method="POST" class="d-none reply-form-{{ comment.id }} mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                    <textarea name="content" class="form-control-cs mb-2" rows="2" placeholder="Reply..." required></textarea>
+                    <button type="submit" class="btn btn-cs-primary btn-sm">Reply</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% for reply in comment.replies.filter_by(is_removed=False).all() %}
+        <div class="comment-thread">{{ render_comment(reply) }}</div>
+        {% endfor %}
+    </article>
+    {% endmacro %}
+
+    {% for comment in post.comments.filter_by(parent_comment_id=None, is_removed=False).all() %}
+    {{ render_comment(comment) }}
+    {% else %}
+    <div class="empty-state">
+        <h6>No comments yet</h6>
+        <p class="small mb-0">Start the discussion.</p>
+    </div>
+    {% endfor %}
+</section>
+
+{% if current_user.is_authenticated %}
+<details class="report-panel mt-3">
+    <summary>Report post</summary>
+    <form action="{{ url_for('posts.report', post_id=post.id) }}" method="POST" class="mt-2">
+        {{ report_form.hidden_tag() }}
+        {{ report_form.reason(class="form-control-cs mb-2", rows=3, placeholder="Tell admins what is wrong...") }}
+        {{ report_form.submit(class="btn btn-cs-outline btn-sm") }}
+    </form>
+</details>
+{% endif %}
+{% endblock %}

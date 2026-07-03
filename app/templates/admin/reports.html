@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Reports - UniLink{% endblock %}
+{% block content %}
+{% set title = 'Content Reports' %}
+{% include 'admin/_nav.html' %}
+<div class="mb-3">
+    <a href="{{ url_for('admin.reports', status='pending') }}" class="btn btn-cs-outline btn-sm">Pending</a>
+    <a href="{{ url_for('admin.reports', status='resolved') }}" class="btn btn-cs-outline btn-sm">Resolved</a>
+    <a href="{{ url_for('admin.reports', status='dismissed') }}" class="btn btn-cs-outline btn-sm">Dismissed</a>
+</div>
+{% for report in reports %}
+<div class="card-cs mb-2"><div class="card-cs-body">
+    <strong>{{ report.target_type }} #{{ report.target_id }}</strong> · {{ report.status }}
+    <p class="small">{{ report.reason }}</p>
+    <small class="text-secondary">Reported {{ report.created_at.strftime('%b %d, %Y') }}</small>
+    {% if report.status == 'pending' %}
+    <div class="mt-2 d-flex gap-2">
+        <form action="{{ url_for('admin.resolve_report', report_id=report.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="resolved">
+            <button class="btn btn-cs-primary btn-sm">Resolve</button>
+        </form>
+        <form action="{{ url_for('admin.resolve_report', report_id=report.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="dismissed">
+            <button class="btn btn-cs-outline btn-sm">Dismiss</button>
+        </form>
+    </div>
+    {% endif %}
+</div></div>
+{% else %}
+<p class="text-secondary">No reports with status "{{ status }}".</p>
+{% endfor %}
+{% endblock %}
+

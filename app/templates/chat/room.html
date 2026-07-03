@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "macros/avatar.html" import user_avatar with context %}
+{% block title %}Chat - {{ community.slug }}{% endblock %}
+
+{% block content %}
+<section class="community-chat-shell">
+<div class="chat-hero live-chat-hero">
+    <div class="chat-identity">
+        <span class="chat-channel-mark">#</span>
+        <div>
+            <p class="eyebrow mb-1">r/{{ community.slug }}</p>
+            <h4># {{ chat_room.name }}</h4>
+            <span class="presence-line"><span class="online-indicator"></span> <span id="online-count">0</span> online</span>
+        </div>
+    </div>
+    <div class="call-controls">
+        <span class="call-status"><span id="call-count">0</span> in call</span>
+        <button type="button" class="btn btn-cs-outline btn-sm" id="mute-call" disabled>Mute</button>
+        <button type="button" class="btn btn-cs-primary btn-sm" id="join-call">Join call</button>
+    </div>
+</div>
+<div class="chat-container chat-surface">
+    <div class="call-panel d-none" id="call-panel">
+        <div>
+            <strong>Community call</strong>
+            <small id="call-message">Connected to voice chat.</small>
+        </div>
+        <div id="remote-audio"></div>
+    </div>
+    <div class="chat-messages chat-stream" id="chat-messages" data-scroll-bottom>
+        {% for msg in messages %}
+        {% set is_own = msg.sender_id == current_user.id %}
+        <article class="chat-message message-row {% if is_own %}is-own{% endif %}">
+            {% if not is_own %}
+            {{ user_avatar(msg.sender, 'post', 'message-avatar') }}
+            {% endif %}
+            <div class="message-stack">
+                <div class="message-meta">
+                    <span>{{ 'You' if is_own else msg.sender.display_name }}</span>
+                    <time>{{ msg.timestamp.strftime('%H:%M') }}</time>
+                </div>
+                <div class="message-bubble">{{ msg.message }}</div>
+            </div>
+            {% if is_own %}
+            {{ user_avatar(msg.sender, 'post', 'message-avatar') }}
+            {% endif %}
+        </article>
+        {% else %}
+        <div class="chat-empty">
+            <strong>No messages yet</strong>
+            <span>Start #{{ chat_room.name }} for r/{{ community.slug }}.</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="typing-indicator" id="typing-indicator"></div>
+    <div class="chat-input-area chat-composer-wrap">
+        <form id="chat-form" class="chat-composer w-100">
+            <textarea id="chat-input" class="form-control-cs chat-textarea" placeholder="Message #{{ chat_room.name }}" maxlength="2000" autocomplete="off" rows="1"></textarea>
+            <button type="submit" class="btn btn-cs-primary">Send</button>
+        </form>
+    </div>
+</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+<script>initChat({{ chat_room.id }}, {{ current_user.id }});</script>
+{% endblock %}

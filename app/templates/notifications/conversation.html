@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "macros/avatar.html" import user_avatar with context %}
+{% block title %}Chat with {{ other_user.display_name }}{% endblock %}
+{% block content %}
+<section class="dm-shell">
+    <header class="chat-hero">
+        <div class="chat-identity">
+            {{ user_avatar(other_user, 'sm', 'avatar-sm') }}
+            <div>
+                <p class="eyebrow mb-1">Direct message</p>
+                <h4 class="mb-0">{{ other_user.display_name }}</h4>
+                <small class="text-secondary">Private conversation</small>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.profile', username=other_user.username) }}" class="btn btn-cs-outline btn-sm">View profile</a>
+    </header>
+
+    <div class="chat-surface direct-chat">
+        <div class="chat-stream" id="dm-messages" data-scroll-bottom>
+            {% for msg in messages %}
+            {% set is_own = msg.sender_id == current_user.id %}
+            {% set speaker = current_user if is_own else other_user %}
+            <article class="message-row {% if is_own %}is-own{% endif %}" data-message-id="{{ msg.id }}">
+                {% if not is_own %}
+                {{ user_avatar(speaker, 'post', 'message-avatar') }}
+                {% endif %}
+                <div class="message-stack">
+                    <div class="message-meta">
+                        <span>{{ 'You' if is_own else speaker.display_name }}</span>
+                        <time>{{ msg.created_at.strftime('%H:%M') }}</time>
+                    </div>
+                    <div class="message-bubble">{{ msg.content }}</div>
+                </div>
+                {% if is_own %}
+                {{ user_avatar(speaker, 'post', 'message-avatar') }}
+                {% endif %}
+            </article>
+            {% else %}
+            <div class="chat-empty">
+                <strong>No messages yet</strong>
+                <span>Start the conversation with {{ other_user.display_name }}.</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <template id="dm-current-avatar-template">
+            {{ user_avatar(current_user, 'post', 'message-avatar') }}
+        </template>
+        <template id="dm-other-avatar-template">
+            {{ user_avatar(other_user, 'post', 'message-avatar') }}
+        </template>
+
+        <form method="POST" class="chat-composer" id="dm-form" data-other-user-id="{{ other_user.id }}" data-current-user-id="{{ current_user.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <textarea name="content" id="dm-input" class="form-control-cs chat-textarea" placeholder="Message {{ other_user.display_name }}" rows="1" maxlength="2000" required></textarea>
+            <button class="btn btn-cs-primary">Send</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/direct_messages.js') }}"></script>
+{% endblock %}

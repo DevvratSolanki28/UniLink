@@ -1,0 +1,30 @@
+{% if current_user.is_authenticated %}
+{% from "macros/avatar.html" import user_avatar with context %}
+<div class="modal fade" id="sharePost{{ post.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content share-modal">
+            <div class="modal-header">
+                <h5 class="modal-title">Share Post</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {% set following = current_user.following|selectattr('status', 'equalto', 'accepted')|list %}
+                {% for follow in following %}
+                <form action="{{ url_for('posts.share', post_id=post.id) }}" method="POST" class="share-friend-row">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="friend_id" value="{{ follow.followed.id }}">
+                    {{ user_avatar(follow.followed, 'sm', 'avatar-sm') }}
+                    <span>
+                        <strong>{{ follow.followed.display_name }}</strong>
+                        <small class="text-secondary d-block">Send in chat</small>
+                    </span>
+                    <button class="btn btn-cs-primary btn-sm ms-auto">Send</button>
+                </form>
+                {% else %}
+                <p class="text-secondary mb-0">Follow someone to share posts in chat.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}

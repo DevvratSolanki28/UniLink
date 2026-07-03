@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ q }} - UniLink{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Search Results for "{{ q }}"</h4>
+
+{% if q %}
+{% if results.communities %}
+<h5 class="mt-4">Communities</h5>
+{% for c in results.communities %}
+<div class="card-cs mb-2"><div class="card-cs-body">
+    <a href="{{ url_for('communities.view', slug=c.slug) }}"><strong>r/{{ c.slug }}</strong></a>
+    <p class="text-secondary small mb-0">{{ c.description[:150] }}</p>
+</div></div>
+{% endfor %}
+{% endif %}
+
+{% if results.posts %}
+<h5 class="mt-4">Posts</h5>
+{% for post in results.posts %}
+{% include 'partials/post_card.html' %}
+{% endfor %}
+{% endif %}
+
+{% if results.users %}
+<h5 class="mt-4">Users</h5>
+{% for u in results.users %}
+<div class="card-cs mb-2"><div class="card-cs-body d-flex justify-content-between align-items-center gap-3 flex-wrap">
+    <div>
+        <a href="{{ url_for('auth.profile', username=u.username) }}"><strong>{{ u.display_name }}</strong></a>
+        <small class="text-secondary d-block">Open profile to follow or start a chat.</small>
+    </div>
+    <a href="{{ url_for('auth.profile', username=u.username) }}" class="btn btn-cs-outline btn-sm">View Profile</a>
+</div></div>
+{% endfor %}
+{% endif %}
+
+{% if results.resources %}
+<h5 class="mt-4">Resources</h5>
+{% for r in results.resources %}
+<div class="card-cs mb-2"><div class="card-cs-body">
+    <a href="{{ url_for('resources.view', resource_id=r.id) }}"><strong>{{ r.title }}</strong></a>
+    <p class="text-secondary small mb-0">{{ r.description[:100] }}</p>
+</div></div>
+{% endfor %}
+{% endif %}
+
+{% if not results.communities and not results.posts and not results.users and not results.resources %}
+<p class="text-secondary">No results found.</p>
+{% endif %}
+{% else %}
+<p class="text-secondary">Enter a search term above.</p>
+{% endif %}
+{% endblock %}

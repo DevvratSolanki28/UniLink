@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Manage Communities - UniLink{% endblock %}
+{% block content %}
+{% set title = 'Community Management' %}
+{% include 'admin/_nav.html' %}
+{% for community in communities.items %}
+<div class="card-cs mb-2"><div class="card-cs-body d-flex justify-content-between gap-3 flex-wrap">
+    <div>
+        <strong>r/{{ community.slug }}</strong>
+        <small class="text-secondary d-block">{{ community.member_count }} members</small>
+        {% if community.is_banned %}
+        <small class="text-danger d-block">Banned: {{ community.banned_reason }}</small>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+    {% if not community.is_banned %}
+    <a href="{{ url_for('communities.view', slug=community.slug) }}" class="btn btn-cs-outline btn-sm">Open</a>
+    {% endif %}
+    <form action="{{ url_for('admin.toggle_community_ban', community_id=community.id) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="reason" value="Marked inappropriate by admin.">
+        <button class="btn btn-cs-outline btn-sm">{% if community.is_banned %}Unban{% else %}Ban{% endif %}</button>
+    </form>
+    <form action="{{ url_for('admin.delete_community', community_id=community.id) }}" method="POST" onsubmit="return confirm('Delete this community?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-cs-outline btn-sm text-danger">Delete</button>
+    </form>
+    </div>
+</div></div>
+{% endfor %}
+{% endblock %}

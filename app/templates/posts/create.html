@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Create Post - r/{{ community.slug }}{% endblock %}
+{% block content %}
+<div class="ask-layout reddit-create-layout">
+    <div class="card-cs">
+        <div class="card-cs-header">Create a post in r/{{ community.slug }}</div>
+        <div class="card-cs-body">
+            <form method="POST" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.title.label(class="form-label") }}
+                    {{ form.title(class="form-control-cs", placeholder="An interesting title") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.post_type.label(class="form-label") }}
+                    {{ form.post_type(class="form-control-cs", id="post-type-select") }}
+                </div>
+                <div class="poll-builder mb-3" id="poll-builder">
+                    <div class="poll-builder-head">
+                        <strong>Poll</strong>
+                        <span>Question is the post title</span>
+                    </div>
+                    {{ form.poll_options.label(class="form-label") }}
+                    {{ form.poll_options(class="form-control-cs", rows=5, placeholder="Option 1\nOption 2\nOption 3") }}
+                    {% if form.poll_options.errors %}
+                        {% for error in form.poll_options.errors %}
+                            <div class="form-error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <div class="form-help-text">Add one option per line.</div>
+                    <label class="poll-mode-toggle mt-2">
+                        {{ form.poll_allows_multiple() }}
+                        <span>
+                            <strong>Multiple answers</strong>
+                            <small>Off means each person can choose only one option.</small>
+                        </span>
+                    </label>
+                </div>
+                <div class="mb-3">
+                    {{ form.content.label(class="form-label") }}
+                    {{ form.content(class="form-control-cs", rows=10, placeholder="Share a story, question, link description, resource, poll idea, or discussion starter.") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.image.label(class="form-label") }}
+                    {{ form.image(class="form-control-cs", accept="image/png,image/jpeg,image/jpg,image/gif,image/webp") }}
+                    <div class="form-help-text">Optional: attach a photo, event poster, screenshot, or visual update.</div>
+                </div>
+                <div class="mb-3 form-check">
+                    {{ form.anonymous(class="form-check-input") }}
+                    {{ form.anonymous.label(class="form-check-label") }}
+                </div>
+                {{ form.submit(class="btn btn-cs-primary") }}
+            </form>
+        </div>
+    </div>
+    <aside class="ask-tips reddit-rules">
+        <h6>Posting Tips</h6>
+        <ul>
+            <li>Choose the community that fits best.</li>
+            <li>Use a clear title and add useful context.</li>
+            <li>Be civil, curious, and generous.</li>
+            <li>Admins can remove spam or rule-breaking content.</li>
+        </ul>
+    </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ super() }}
+<script>
+(() => {
+    const typeSelect = document.getElementById('post-type-select');
+    const pollBuilder = document.getElementById('poll-builder');
+    if (!typeSelect || !pollBuilder) return;
+
+    const syncPollBuilder = () => {
+        pollBuilder.hidden = typeSelect.value !== 'poll';
+    };
+
+    typeSelect.addEventListener('change', syncPollBuilder);
+    syncPollBuilder();
+})();
+</script>
+{% endblock %}

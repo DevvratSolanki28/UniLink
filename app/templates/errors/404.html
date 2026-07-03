@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not Found - UniLink{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1>404</h1>
+    <p class="text-secondary">The page you're looking for doesn't exist.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-cs-primary">Go Home</a>
+</div>
+{% endblock %}
+

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Login - UniLink{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="text-center mb-4">
+            <h2 class="mb-2">Welcome Back!</h2>
+            <p class="text-secondary">Sign in to join communities, vote, comment, save posts, and chat.</p>
+        </div>
+
+        <div class="card-cs">
+            <div class="card-cs-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.login.label(class="form-label") }}
+                        {{ form.login(class="form-control-cs", placeholder="username or email") }}
+                        {% if form.login.errors %}
+                            {% for error in form.login.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control-cs", placeholder="your password") }}
+                        {% if form.password.errors %}
+                            {% for error in form.password.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        {{ form.remember_me(class="form-check-input") }}
+                        {{ form.remember_me.label(class="form-check-label") }}
+                    </div>
+
+                    {{ form.submit(class="btn btn-cs-primary w-100 py-2", value="Sign In") }}
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="text-secondary mb-3">
+                        <a href="{{ url_for('auth.forgot_password') }}" class="link-primary">Forgot your password?</a>
+                    </p>
+                    <p class="text-secondary">
+                        New here? <a href="{{ url_for('auth.register') }}" class="link-primary fw-bold">Create an account</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

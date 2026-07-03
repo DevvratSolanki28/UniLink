@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}UniLink - Communities for Any Interest{% endblock %}
+
+{% block content %}
+{% if not current_user.is_authenticated %}
+<section class="product-command mb-3">
+    <div class="command-copy">
+        <p class="eyebrow">Communities in one place</p>
+        <h1>Discussions, resources, messages, and moderation for any shared interest.</h1>
+        <p class="text-secondary">A practical workspace for people to ask questions, organize knowledge, join groups, and keep important updates visible.</p>
+        <div class="command-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-cs-primary">Create account</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-cs-outline">Log in</a>
+        </div>
+    </div>
+    <div class="command-panel">
+        <div class="panel-title">Live workspace</div>
+        <div class="mini-stat-row">
+            <span>{{ dashboard_stats.posts }}</span>
+            <small>posts</small>
+        </div>
+        <div class="mini-stat-row">
+            <span>{{ dashboard_stats.communities }}</span>
+            <small>communities</small>
+        </div>
+        <div class="mini-stat-row">
+            <span>{{ dashboard_stats.resources }}</span>
+            <small>resources</small>
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="product-command signed-in mb-3">
+    <div>
+        <p class="eyebrow">Your community dashboard</p>
+        <h1>Pick up where your communities left off.</h1>
+        <p class="text-secondary">
+            Follow important conversations, publish updates, save useful posts, and keep resources close.
+        </p>
+        <div class="command-actions">
+            {% if joined_communities %}
+            <a href="{{ url_for('posts.create', slug=joined_communities[0].slug) }}" class="btn btn-cs-primary">Create post</a>
+            <a href="{{ url_for('resources.upload', slug=joined_communities[0].slug) }}" class="btn btn-cs-outline">Upload resource</a>
+            {% else %}
+            <a href="{{ url_for('communities.list_communities') }}" class="btn btn-cs-primary">Find communities</a>
+            {% endif %}
+            <a href="{{ url_for('notifications.messages') }}" class="btn btn-cs-outline">Messages</a>
+        </div>
+    </div>
+    <div class="command-panel">
+        <div class="panel-title">Your activity</div>
+        <div class="mini-stat-row">
+            <span>{{ user_stats.joined }}</span>
+            <small>joined</small>
+        </div>
+        <div class="mini-stat-row">
+            <span>{{ user_stats.posts }}</span>
+            <small>posts</small>
+        </div>
+        <div class="mini-stat-row">
+            <span>{{ user_stats.saved }}</span>
+            <small>saved</small>
+        </div>
+        <div class="mini-stat-row">
+            <span>{{ user_stats.resources }}</span>
+            <small>uploads</small>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="workspace-grid mb-3">
+    <div class="utility-card">
+        <span>Discuss</span>
+        <strong>Focused threads</strong>
+        <small>Questions, announcements, stories, and quick updates.</small>
+    </div>
+    <div class="utility-card">
+        <span>Join</span>
+        <strong>Relevant communities</strong>
+        <small>Join spaces that match projects, hobbies, events, teams, and interests.</small>
+    </div>
+    <div class="utility-card">
+        <span>Organize</span>
+        <strong>Saved knowledge</strong>
+        <small>Keep helpful posts and shared resources easy to find.</small>
+    </div>
+    <div class="utility-card">
+        <span>Moderate</span>
+        <strong>Safer conversations</strong>
+        <small>Reports, roles, and locked posts help communities stay useful.</small>
+    </div>
+</section>
+
+<div class="feed-header reddit-feed-header">
+    <div>
+        <div class="feed-pills mb-2">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.index', feed='home', sort=sort) }}" class="feed-pill {% if requested_feed == 'home' %}active{% endif %}">Home</a>
+            {% endif %}
+            <a href="{{ url_for('main.index', feed='all', sort=sort) }}" class="feed-pill {% if feed == 'all' %}active{% endif %}">All</a>
+        </div>
+        <h2 class="mb-1">
+            {% if sort == 'new' %}Latest Updates{% elif sort == 'top' %}Top Discussions{% else %}Recommended Now <span class="visually-hidden">Popular Posts</span>{% endif %}
+        </h2>
+        <p class="text-secondary mb-0">
+            {% if requested_feed == 'home' and personalization_ready %}
+            Posts from communities you joined and people you follow.
+            {% elif using_fallback_feed %}
+            Join communities or follow people to make this feed personal. Showing all posts for now.
+            {% else %}
+            A curated front page for stories, questions, resources, and discussions.
+            {% endif %}
+        </p>
+    </div>
+    {% if current_user.is_authenticated %}
+        {% if joined_communities %}
+        <a href="{{ url_for('posts.create', slug=joined_communities[0].slug) }}" class="btn btn-cs-primary">New post</a>
+        {% else %}
+        <a href="{{ url_for('communities.list_communities') }}" class="btn btn-cs-primary">Find a community</a>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="feed-toolbar reddit-sortbar">
+    <div>
+        <strong>Feed controls</strong>
+        <small>Switch views by priority, recency, or community scope.</small>
+    </div>
+    <div class="btn-group btn-group-sm">
+        <a href="{{ url_for('main.index', sort='hot', feed=requested_feed if current_user.is_authenticated else 'all') }}" class="btn btn-cs-outline {% if sort == 'hot' %}active{% endif %}">Recommended</a>
+        <a href="{{ url_for('main.index', sort='new', feed=requested_feed if current_user.is_authenticated else 'all') }}" class="btn btn-cs-outline {% if sort == 'new' %}active{% endif %}">Latest</a>
+        <a href="{{ url_for('main.index', sort='top', feed=requested_feed if current_user.is_authenticated else 'all') }}" class="btn btn-cs-outline {% if sort == 'top' %}active{% endif %}">Top</a>
+    </div>
+</div>
+
+{% if sort in ['hot', 'top'] %}
+    {% for post in posts %}
+    {% include 'partials/post_card.html' %}
+    {% else %}
+    <div class="empty-state">
+        <h6>No posts yet</h6>
+        <p class="small mb-0">Create the first discussion or run <code>python seed_demo.py</code> to load demo data.</p>
+    </div>
+    {% endfor %}
+{% else %}
+    {% for post in posts.items %}
+    {% include 'partials/post_card.html' %}
+    {% else %}
+    <div class="empty-state">
+        <h6>No posts yet</h6>
+        <p class="small mb-0">Create the first discussion or run <code>python seed_demo.py</code> to load demo data.</p>
+    </div>
+    {% endfor %}
+
+    {% if posts.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if posts.has_prev %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('main.index', page=posts.prev_num, sort=sort, feed=requested_feed if current_user.is_authenticated else 'all') }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ posts.page }} of {{ posts.pages }}</span>
+            </li>
+            {% if posts.has_next %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('main.index', page=posts.next_num, sort=sort, feed=requested_feed if current_user.is_authenticated else 'all') }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block right_sidebar %}
+<div class="card-cs sidebar-card">
+    <div class="card-cs-header">Recent Resources</div>
+    <div class="card-cs-body">
+        {% for resource in recent_resources %}
+        <a href="{{ url_for('resources.view', resource_id=resource.id) }}" class="resource-row">
+            <strong>{{ resource.title[:54] }}{% if resource.title|length > 54 %}...{% endif %}</strong>
+            <small>{{ resource.category }} - r/{{ resource.community.slug }} - {{ resource.download_count }} downloads</small>
+        </a>
+        {% else %}
+        <p class="text-secondary small mb-0">No resources uploaded yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card-cs sidebar-card">
+    <div class="card-cs-header">Trending Today</div>
+    <div class="card-cs-body">
+        {% for post in trending_posts %}
+        <a href="{{ url_for('posts.view', post_id=post.id) }}" class="hot-question">
+            <span>{{ loop.index }}</span>
+            <strong>{{ post.title[:72] }}{% if post.title|length > 72 %}...{% endif %}</strong>
+            <small>r/{{ post.community.slug }} - {{ post.score }} points</small>
+        </a>
+        {% else %}
+        <p class="text-secondary small mb-0">No trending posts yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card-cs sidebar-card">
+    <div class="card-cs-header">Suggested Communities</div>
+    <div class="card-cs-body">
+        {% for community in suggested_communities %}
+        <a href="{{ url_for('communities.view', slug=community.slug) }}" class="community-row">
+            <span class="avatar-sm community-row-icon">
+                {% if community.icon_image %}
+                <img src="{{ url_for('auth.avatar_file', filename=community.icon_image) }}" alt="{{ community.name }} icon">
+                {% else %}
+                {{ community.name[0]|upper }}
+                {% endif %}
+            </span>
+            <span>r/{{ community.slug }}</span>
+            <small>{{ community.member_count }} members</small>
+        </a>
+        {% else %}
+        <p class="text-secondary small mb-0">No communities yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

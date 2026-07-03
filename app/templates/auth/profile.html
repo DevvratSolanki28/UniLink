@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "macros/avatar.html" import user_avatar with context %}
+{% block title %}{% if can_view_private %}{{ profile_user.display_name }}{% else %}User #{{ profile_user.id }}{% endif %} - UniLink{% endblock %}
+{% block content %}
+<div class="card-cs">
+    <div class="profile-header d-flex align-items-end gap-3">
+        {% if can_view_private %}
+        {{ user_avatar(profile_user, 'profile', 'profile-avatar') }}
+        <div>
+            <h3 class="mb-0">{{ profile_user.display_name }}</h3>
+            <small>Joined {{ profile_user.created_at.strftime('%b %Y') }} - {{ profile_user.reputation }} reputation</small>
+        </div>
+        {% else %}
+        <div class="profile-avatar avatar-frame avatar-profile user-avatar-fallback d-flex align-items-center justify-content-center fs-2">#</div>
+        <div>
+            <h3 class="mb-0">User ID #{{ profile_user.id }}</h3>
+            <small>Private profile</small>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-cs-body">
+        {% if can_view_private %}
+        <p>{{ profile_user.bio or 'No bio yet.' }}</p>
+        <div class="profile-stat-grid mb-3">
+            <div class="stat-box">
+                <div class="stat-value">{{ follower_count }}</div>
+                <div class="text-secondary small">Followers</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">{{ following_count }}</div>
+                <div class="text-secondary small">Following</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">{{ community_count }}</div>
+                <div class="text-secondary small">Communities</div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-secondary">This user shares profile details and posts only after accepting your follow request.</p>
+        {% endif %}
+
+        {% if current_user.is_authenticated and current_user.id != profile_user.id %}
+        <form action="{{ url_for('auth.follow_user', username=profile_user.username) }}" method="POST" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-cs-outline btn-sm">
+                {% if follow_status == 'accepted' %}Following{% else %}Follow{% endif %}
+            </button>
+        </form>
+        {% if can_view_private %}
+        <a href="{{ url_for('notifications.conversation', username=profile_user.username) }}" class="btn btn-cs-primary btn-sm">Message</a>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+{% if can_view_private %}
+<h5 class="mt-4">Recent Posts</h5>
+{% for post in posts %}
+{% include 'partials/post_card.html' %}
+{% else %}
+<p class="text-secondary">No posts yet.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

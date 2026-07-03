@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros/avatar.html" import user_avatar with context %}
+{% block title %}Messages - UniLink{% endblock %}
+{% block content %}
+<section class="friends-shell">
+    <div>
+        <p class="eyebrow mb-1">Messages</p>
+        <h4 class="mb-1">Direct chats</h4>
+        <p class="text-secondary mb-0">Your chat list is made from the people you follow.</p>
+    </div>
+</section>
+
+<div class="card-cs">
+    <div class="card-cs-header">Chats</div>
+    <div class="card-cs-body friend-list">
+        {% for follow in following %}
+        {% set friend = follow.followed %}
+        <a href="{{ url_for('notifications.conversation', username=friend.username) }}" class="friend-person friend-card">
+            {{ user_avatar(friend, 'sm', 'avatar-sm') }}
+            <span>
+                <strong>{{ friend.display_name }}</strong>
+                <small class="text-secondary d-block">Open chat</small>
+            </span>
+        </a>
+        {% else %}
+        <p class="text-secondary mb-0">Follow someone to start chatting.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

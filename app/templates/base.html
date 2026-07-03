@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UniLink{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-cs sticky-top reddit-topbar">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand reddit-brand" href="{{ url_for('main.index') }}">
+                <span class="brand-mark">UL</span>
+                <span class="brand-name">UniLink</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Open menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <form class="d-flex mx-auto search-shell" action="{{ url_for('main.search') }}" method="GET">
+                    <input class="search-bar" type="search" name="q" placeholder="Search posts, people, communities, and resources" value="{{ request.args.get('q', '') }}">
+                </form>
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link icon-nav-link" href="{{ url_for('communities.list_communities') }}" aria-label="Communities" title="Communities">
+                            <span class="ui-icon ui-icon-community" aria-hidden="true"></span>
+                            <span class="nav-text">Communities</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="theme-toggle" id="theme-toggle" title="Toggle theme" aria-label="Toggle color theme">
+                            <span id="theme-icon" class="theme-sticker" aria-hidden="true"></span>
+                            <span class="theme-toggle-text">Theme</span>
+                        </button>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="btn btn-cs-outline btn-sm icon-nav-link" href="{{ url_for('main.saved_posts') }}" aria-label="Saved posts" title="Saved posts">
+                            <span class="ui-icon ui-icon-save" aria-hidden="true"></span>
+                            <span class="nav-text">Saved</span>
+                            {% if saved_post_count %}<span class="nav-count">{{ saved_post_count }}</span>{% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-cs-primary btn-sm icon-nav-link" href="{{ url_for('communities.create') }}" aria-label="Create community" title="Create community">
+                            <span class="ui-icon ui-icon-plus" aria-hidden="true"></span>
+                            <span class="nav-text">Create</span>
+                        </a>
+                    </li>
+                    <li class="nav-item position-relative">
+                        <a class="nav-link icon-nav-link" href="{{ url_for('notifications.list_notifications') }}" aria-label="Inbox" title="Inbox">
+                            <span class="ui-icon ui-icon-inbox" aria-hidden="true"></span>
+                            <span class="nav-text">Inbox</span>
+                            {% if unread_notifications > 0 %}
+                            <span class="notification-badge">{{ unread_notifications }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link icon-nav-link" href="{{ url_for('notifications.messages') }}" aria-label="Chat" title="Chat">
+                            <span class="ui-icon ui-icon-chat" aria-hidden="true"></span>
+                            <span class="nav-text">Chat</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link icon-nav-link" href="{{ url_for('auth.friends') }}" aria-label="Friends" title="Friends">
+                            <span class="ui-icon ui-icon-friends" aria-hidden="true"></span>
+                            <span class="nav-text">Friends</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle user-pill" href="#" data-bs-toggle="dropdown">
+                            <span class="ui-icon ui-icon-user d-lg-none" aria-hidden="true"></span>
+                            <span>{{ current_user.display_name }}</span>
+                            <strong>{{ current_user.reputation }}</strong>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('auth.profile', username=current_user.username) }}">Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.edit_profile') }}">Settings</a></li>
+                            {% if current_user.is_admin %}
+                            <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">Admin Tools</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link icon-nav-link" href="{{ url_for('auth.login') }}" aria-label="Log in" title="Log in">
+                            <span class="ui-icon ui-icon-user" aria-hidden="true"></span>
+                            <span class="nav-text">Log in</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-cs-primary btn-sm icon-nav-link" href="{{ url_for('auth.register') }}" aria-label="Sign up" title="Sign up">
+                            <span class="ui-icon ui-icon-plus" aria-hidden="true"></span>
+                            <span class="nav-text">Sign up</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container-fluid px-3 pt-2">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show alert-cs" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="layout-wrapper reddit-layout">
+        <aside class="sidebar reddit-left d-none d-lg-block">
+            <h6>Workspace</h6>
+            <a href="{{ url_for('main.index', feed='home', sort='hot') }}" class="sidebar-community"><span class="sidebar-icon">H</span>Home Feed</a>
+            <a href="{{ url_for('main.index', feed='all', sort='new') }}" class="sidebar-community"><span class="sidebar-icon">N</span>Latest</a>
+            <a href="{{ url_for('main.index', feed='all', sort='top') }}" class="sidebar-community"><span class="sidebar-icon">T</span>Top Rated</a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.saved_posts') }}" class="sidebar-community"><span class="sidebar-icon">S</span>Saved Posts</a>
+            {% endif %}
+
+            <hr class="border-secondary my-3">
+            <h6>Your Communities</h6>
+            {% if current_user.is_authenticated %}
+                {% for community in joined_communities %}
+                <a href="{{ url_for('communities.view', slug=community.slug) }}" class="sidebar-community">
+                    <span class="avatar-sm">{{ community.name[0]|upper }}</span>
+                    r/{{ community.slug }}
+                </a>
+                {% else %}
+                <p class="text-secondary small">Join communities to personalize your front page.</p>
+                {% endfor %}
+                <a href="{{ url_for('communities.list_communities') }}" class="btn btn-cs-outline btn-sm w-100 mt-2">Explore Communities</a>
+            {% else %}
+                <p class="text-secondary small"><a href="{{ url_for('auth.login') }}">Log in</a> to join communities, vote, save posts, and comment.</p>
+            {% endif %}
+
+            <hr class="border-secondary my-3">
+            <h6>Explore</h6>
+            <a href="{{ url_for('communities.create') }}" class="sidebar-community"><span class="sidebar-icon">+</span>Create Community</a>
+            <a href="{{ url_for('main.search') }}" class="sidebar-community"><span class="sidebar-icon">Q</span>Search</a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('auth.friends') }}" class="sidebar-community"><span class="sidebar-icon">F</span>Friends</a>
+            {% endif %}
+        </aside>
+
+        <main class="main-content reddit-main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <aside class="right-sidebar reddit-right d-none d-xl-block">
+            {% block right_sidebar %}
+            <div class="card-cs sidebar-card">
+                <div class="card-cs-header">Communities Rising</div>
+                <div class="card-cs-body">
+                    {% for community in trending_communities %}
+                    <a href="{{ url_for('communities.view', slug=community.slug) }}" class="community-row">
+                        <span class="avatar-sm community-row-icon">
+                            {% if community.icon_image %}
+                            <img src="{{ url_for('auth.avatar_file', filename=community.icon_image) }}" alt="{{ community.name }} icon">
+                            {% else %}
+                            {{ community.name[0]|upper }}
+                            {% endif %}
+                        </span>
+                        <span>r/{{ community.slug }}</span>
+                        <small>{{ community.member_count }} members</small>
+                    </a>
+                    {% else %}
+                    <p class="text-secondary small mb-0">No communities yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-cs sidebar-card">
+                <div class="card-cs-header">Make It Yours</div>
+                <div class="card-cs-body small text-secondary">
+                    Build your home feed by joining communities, following creators, saving posts, commenting in threads, and jumping into live community chat.
+                </div>
+            </div>
+            {% endblock %}
+        </aside>
+    </div>
+
+    <nav class="mobile-quick-nav d-lg-none" aria-label="Primary mobile navigation">
+        <a href="{{ url_for('main.index') }}" class="mobile-quick-link" aria-label="Home" title="Home">
+            <span class="mobile-quick-icon ui-icon ui-icon-home" aria-hidden="true"></span>
+            <span class="visually-hidden">Home</span>
+        </a>
+        <a href="{{ url_for('communities.list_communities') }}" class="mobile-quick-link" aria-label="Communities" title="Communities">
+            <span class="mobile-quick-icon ui-icon ui-icon-community" aria-hidden="true"></span>
+            <span class="visually-hidden">Communities</span>
+        </a>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('notifications.messages') }}" class="mobile-quick-link" aria-label="Chat" title="Chat">
+            <span class="mobile-quick-icon ui-icon ui-icon-chat" aria-hidden="true"></span>
+            <span class="visually-hidden">Chat</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('auth.register') }}" class="mobile-quick-link mobile-quick-primary" aria-label="Join" title="Join">
+            <span class="mobile-quick-icon ui-icon ui-icon-plus" aria-hidden="true"></span>
+            <span class="visually-hidden">Join</span>
+        </a>
+        {% endif %}
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

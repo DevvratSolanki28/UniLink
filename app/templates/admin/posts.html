@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Post Moderation - UniLink{% endblock %}
+{% block content %}
+{% set title = 'Post Moderation' %}
+{% include 'admin/_nav.html' %}
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('admin.posts', status='all') }}" class="btn btn-cs-outline btn-sm {% if status == 'all' %}active{% endif %}">All</a>
+    <a href="{{ url_for('admin.posts', status='active') }}" class="btn btn-cs-outline btn-sm {% if status == 'active' %}active{% endif %}">Active</a>
+    <a href="{{ url_for('admin.posts', status='removed') }}" class="btn btn-cs-outline btn-sm {% if status == 'removed' %}active{% endif %}">Removed</a>
+</div>
+
+{% for post in posts.items %}
+<div class="card-cs mb-2">
+    <div class="card-cs-body d-flex justify-content-between gap-3 flex-wrap">
+        <div class="admin-post-main">
+            <strong>{{ post.title }}</strong>
+            <small class="text-secondary d-block">
+                r/{{ post.community.slug }} - {{ post.author.display_name }} - {{ post.created_at.strftime('%b %d, %Y %H:%M') }}
+            </small>
+            <small class="text-secondary d-block">
+                {{ post.comment_count }} comments - {{ post.score }} points
+                {% if post.is_removed %} - <span class="text-danger">Removed</span>{% endif %}
+            </small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            {% if not post.community.is_banned %}
+            <a href="{{ url_for('posts.view', post_id=post.id) }}" class="btn btn-cs-outline btn-sm">Open</a>
+            {% endif %}
+            {% if post.is_removed %}
+            <form action="{{ url_for('admin.restore_post', post_id=post.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-cs-outline btn-sm">Restore</button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('admin.remove_post', post_id=post.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-cs-outline btn-sm">Remove</button>
+            </form>
+            {% endif %}
+            <form action="{{ url_for('admin.delete_post', post_id=post.id) }}" method="POST" onsubmit="return confirm('Permanently delete this post?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-cs-outline btn-sm text-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% else %}
+<p class="text-secondary">No posts found.</p>
+{% endfor %}
+{% endblock %}

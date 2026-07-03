@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Statistics - UniLink{% endblock %}
+{% block content %}
+{% set title = 'Platform Statistics' %}
+{% include 'admin/_nav.html' %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-box"><div class="stat-value">{{ stats.total_users }}</div><div class="stat-label">Total Users</div></div></div>
+    <div class="col-md-4"><div class="stat-box"><div class="stat-value">{{ stats.verified_users }}</div><div class="stat-label">Verified Users</div></div></div>
+    <div class="col-md-4"><div class="stat-box"><div class="stat-value">{{ stats.total_communities }}</div><div class="stat-label">Communities</div></div></div>
+    <div class="col-md-4"><div class="stat-box"><div class="stat-value">{{ stats.total_posts }}</div><div class="stat-label">Posts</div></div></div>
+    <div class="col-md-4"><div class="stat-box"><div class="stat-value">{{ stats.total_comments }}</div><div class="stat-label">Comments</div></div></div>
+    <div class="col-md-4"><div class="stat-box"><div class="stat-value">{{ stats.total_resources }}</div><div class="stat-label">Resources</div></div></div>
+</div>
+<h5>Posts by Type</h5>
+<ul>{% for type, count in stats.posts_by_type %}<li>{{ type }}: {{ count }}</li>{% endfor %}</ul>
+<h5>Reports by Status</h5>
+<ul>{% for status, count in stats.reports_by_status %}<li>{{ status }}: {{ count }}</li>{% endfor %}</ul>
+{% endblock %}
+

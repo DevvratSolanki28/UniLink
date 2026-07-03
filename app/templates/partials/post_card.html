@@ -1,0 +1,95 @@
+{% from "macros/avatar.html" import user_avatar with context %}
+<article class="post-card reddit-post">
+    <div class="post-vote reddit-vote-rail">
+        {% if current_user.is_authenticated %}
+        <form class="vote-form" action="{{ url_for('posts.vote', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="vote_type" value="1">
+            <button type="submit" class="vote-btn {% if post.user_vote(current_user) == 1 %}active-up{% endif %}" title="Upvote">&uarr;</button>
+        </form>
+        {% endif %}
+        <span class="vote-score">{{ post.score }}</span>
+        <span class="vote-label">points</span>
+        {% if current_user.is_authenticated %}
+        <form class="vote-form" action="{{ url_for('posts.vote', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="vote_type" value="-1">
+            <button type="submit" class="vote-btn down {% if post.user_vote(current_user) == -1 %}active-down{% endif %}" title="Downvote">&darr;</button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="post-content reddit-post-body">
+        <div class="post-meta">
+            {% if not post.anonymous %}
+                {{ user_avatar(post.author, 'post', 'post-author-avatar') }}
+            {% endif %}
+            <a href="{{ url_for('communities.view', slug=post.community.slug) }}" class="subreddit-link">r/{{ post.community.slug }}</a>
+            {% if post.anonymous %}
+            <span>Anonymous - {{ post.created_at.strftime('%b %d, %Y') }}</span>
+            {% else %}
+            <span><a href="{{ url_for('auth.profile', username=post.author.username) }}">{{ post.author.display_name }}</a> - {{ post.created_at.strftime('%b %d, %Y') }}</span>
+            {% endif %}
+            <span class="post-type-badge {{ post.post_type }}">{{ post.post_type }}</span>
+            {% if post.is_pinned %}<span class="post-flag">Pinned</span>{% endif %}
+            {% if post.is_locked %}<span class="post-flag">Locked</span>{% endif %}
+            {% if post.is_spoiler %}<span class="post-flag">Spoiler</span>{% endif %}
+            {% if post.is_nsfw %}<span class="post-flag">Mature</span>{% endif %}
+        </div>
+        <a href="{{ url_for('posts.view', post_id=post.id) }}" class="post-title d-block">{{ post.title }}</a>
+        {% if post.content %}
+        <p class="post-excerpt">{{ post.content|striptags|truncate(260) }}</p>
+        {% endif %}
+        {% if post.image_filename %}
+        <a href="{{ url_for('posts.view', post_id=post.id) }}" class="post-image-link">
+            <img class="post-image-preview" src="{{ url_for('posts.image_file', filename=post.image_filename) }}" alt="{{ post.title }}">
+        </a>
+        {% endif %}
+        <div class="reddit-actions">
+            <a href="{{ url_for('posts.view', post_id=post.id) }}" class="icon-action" aria-label="{{ post.comment_count }} comment{% if post.comment_count != 1 %}s{% endif %}">
+                <span class="action-icon action-icon-comment" aria-hidden="true"></span>
+                <span class="action-count" aria-hidden="true">{{ post.comment_count }}</span>
+                <span class="visually-hidden">{{ post.comment_count }} comment{% if post.comment_count != 1 %}s{% endif %}</span>
+            </a>
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('posts.vote', post_id=post.id) }}" method="POST" class="d-inline post-like-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="vote_type" value="1">
+                <button class="link-button icon-action post-like-action {% if post.user_vote(current_user) == 1 %}saved-active{% endif %}" aria-label="{% if post.user_vote(current_user) == 1 %}Liked{% else %}Like{% endif %}">
+                    <span class="action-icon action-icon-like" aria-hidden="true"></span>
+                    <span class="visually-hidden">{% if post.user_vote(current_user) == 1 %}Liked{% else %}Like{% endif %}</span>
+                </button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="icon-action post-like-action" aria-label="Log in to like">
+                <span class="action-icon action-icon-like" aria-hidden="true"></span>
+                <span class="visually-hidden">Log in to like</span>
+            </a>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+            <button type="button" class="link-button icon-action" data-bs-toggle="modal" data-bs-target="#sharePost{{ post.id }}" aria-label="Share">
+                <span class="action-icon action-icon-share" aria-hidden="true"></span>
+                <span class="visually-hidden">Share</span>
+            </button>
+            {% else %}
+            <button type="button" class="link-button icon-action" data-copy-link="{{ url_for('posts.view', post_id=post.id, _external=True) }}" aria-label="Share">
+                <span class="action-icon action-icon-share" aria-hidden="true"></span>
+                <span class="visually-hidden">Share</span>
+            </button>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('posts.save', post_id=post.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link-button icon-action {% if post.is_saved_by(current_user) %}saved-active{% endif %}" aria-label="{% if post.is_saved_by(current_user) %}Saved{% else %}Save{% endif %}">
+                    <span class="action-icon action-icon-save" aria-hidden="true"></span>
+                    <span class="visually-hidden">{% if post.is_saved_by(current_user) %}Saved{% else %}Save{% endif %}</span>
+                </button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('communities.view', slug=post.community.slug) }}" class="icon-action community-action" aria-label="Open community">
+                <span class="action-icon action-icon-community" aria-hidden="true"></span>
+                <span class="visually-hidden">Open community</span>
+            </a>
+        </div>
+    </div>
+</article>
+{% include 'partials/share_modal.html' %}

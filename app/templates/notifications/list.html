@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros/avatar.html" import user_avatar with context %}
+{% block title %}Notifications - UniLink{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <p class="eyebrow mb-1">Inbox</p>
+        <h4 class="mb-0">Messages and replies</h4>
+    </div>
+    <form action="{{ url_for('notifications.mark_all_read') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-cs-outline btn-sm">Mark inbox read</button>
+    </form>
+</div>
+
+<div class="card-cs mb-3">
+    <div class="card-cs-header">Chat messages</div>
+    <div class="card-cs-body friend-list">
+        {% for msg in incoming_messages %}
+        <a href="{{ url_for('notifications.conversation', username=msg.sender.username) }}" class="friend-person friend-card {% if not msg.is_read %}border-primary{% endif %}">
+            {{ user_avatar(msg.sender, 'sm', 'avatar-sm') }}
+            <span>
+                <strong>{{ msg.sender.display_name }}</strong>
+                <small class="text-secondary d-block">{{ msg.content|striptags|truncate(120) }}</small>
+                <small class="text-secondary">{{ msg.created_at.strftime('%b %d, %Y %H:%M') }}</small>
+            </span>
+        </a>
+        {% else %}
+        <p class="text-secondary mb-0">No chat messages yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card-cs">
+    <div class="card-cs-header">Post and question replies</div>
+    <div class="card-cs-body">
+        {% for n in notifications %}
+        <div class="inbox-notification {% if not n.is_read %}border-primary{% endif %}">
+            <div>
+                <strong>{{ n.title }}</strong>
+                <p class="mb-1 small">{{ n.message }}</p>
+                <small class="text-secondary">{{ n.created_at.strftime('%b %d, %Y %H:%M') }}</small>
+            </div>
+            {% if n.link %}
+            <form action="{{ url_for('notifications.mark_read', notification_id=n.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-cs-outline btn-sm">View</button>
+            </form>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">No post or question replies yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

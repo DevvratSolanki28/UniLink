@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - UniLink{% endblock %}
+{% block content %}
+{% set title = 'Platform Command Center' %}
+{% include 'admin/_nav.html' %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.active_users }}</div><div class="stat-label">Active Users</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.banned_users }}</div><div class="stat-label">Banned Users</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.communities }}</div><div class="stat-label">Communities</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.pending_reports }}</div><div class="stat-label">Pending Reports</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.posts }}</div><div class="stat-label">Total Posts</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.removed_posts }}</div><div class="stat-label">Removed Posts</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.comments }}</div><div class="stat-label">Comments</div></div></div>
+    <div class="col-md-3"><div class="stat-box"><div class="stat-value">{{ stats.chat_messages }}</div><div class="stat-label">Chat Messages</div></div></div>
+</div>
+
+<div class="admin-grid">
+    <div class="card-cs">
+        <div class="card-cs-header">Live Activity</div>
+        <div class="card-cs-body">
+            {% for item in activities %}
+            <a href="{{ item.url }}" class="activity-row">
+                <span class="activity-type">{{ item.type }}</span>
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.meta }} - {{ item.time.strftime('%b %d, %H:%M') }}</small>
+            </a>
+            {% else %}
+            <p class="text-secondary mb-0">No activity yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card-cs">
+        <div class="card-cs-header">Pending Reports</div>
+        <div class="card-cs-body">
+            {% for report in reports %}
+            <div class="admin-mini-row">
+                <strong>{{ report.target_type }} #{{ report.target_id }}</strong>
+                <small>{{ report.reason[:100] }}</small>
+                <a href="{{ url_for('admin.reports') }}" class="btn btn-cs-outline btn-sm">Review</a>
+            </div>
+            {% else %}
+            <p class="text-secondary mb-0">No pending reports.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

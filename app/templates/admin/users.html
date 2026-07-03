@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Manage Users - UniLink{% endblock %}
+{% block content %}
+{% set title = 'User Management' %}
+{% include 'admin/_nav.html' %}
+<div class="admin-user-grid">
+    {% for user in users.items %}
+    <article class="admin-user-card">
+        <div class="admin-user-main">
+            <div>
+                <strong>{{ user.display_name }}</strong>
+                <small class="text-secondary d-block">{{ user.email }}</small>
+            </div>
+            <div class="admin-user-meta">
+                {% if user.is_active %}
+                <span class="status-pill good">Active</span>
+                {% else %}
+                <span class="status-pill danger">Banned</span>
+                {% endif %}
+                <small class="text-secondary">Joined {{ user.created_at.strftime('%b %d, %Y') }}</small>
+            </div>
+        </div>
+
+        {% if not user.is_active %}
+        <div class="admin-ban-note">
+            {% if user.banned_until %}
+            <small class="text-secondary d-block">Until {{ user.banned_until.strftime('%b %d, %H:%M') }}</small>
+            {% else %}
+            <small class="text-secondary d-block">Permanent ban</small>
+            {% endif %}
+            {% if user.ban_reason %}
+            <small class="text-secondary d-block">{{ user.ban_reason }}</small>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="admin-user-controls">
+            <form action="{{ url_for('admin.change_role', user_id=user.id) }}" method="POST" class="admin-role-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="role" class="form-control-cs form-control-sm">
+                    <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
+                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+                <button class="btn btn-cs-outline btn-sm">Set Role</button>
+            </form>
+
+            {% if user.id != current_user.id %}
+            {% if user.is_active %}
+            <form action="{{ url_for('admin.ban_user', user_id=user.id) }}" method="POST" class="admin-ban-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>
+                    <span>Reason</span>
+                    <input type="text" name="reason" class="form-control-cs form-control-sm" value="Inappropriate platform activity.">
+                </label>
+                <label>
+                    <span>Duration</span>
+                    <select name="duration" class="form-control-cs form-control-sm">
+                        <option value="permanent">Permanent</option>
+                        <option value="temporary">Temporary</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Days</span>
+                    <input type="number" name="days" class="form-control-cs form-control-sm admin-days-input" value="7" min="1" max="365">
+                </label>
+                <button class="btn btn-cs-outline btn-sm text-danger">Ban User</button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('admin.unban_user', user_id=user.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-cs-outline btn-sm">Unban User</button>
+            </form>
+            {% endif %}
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

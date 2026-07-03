@@ -1,0 +1,11 @@
+{% macro user_avatar(user, size='sm', extra_class='') -%}
+{% set has_avatar = user.avatar and user.avatar != 'default.png' and has_avatar_file(user.avatar) %}
+<span class="avatar-frame avatar-{{ size }} {{ extra_class }} {% if not has_avatar %}user-avatar-fallback{% endif %}" aria-hidden="true">
+    {% if has_avatar %}
+    <img src="{{ url_for('auth.avatar_file', filename=user.avatar) }}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+    <span class="avatar-fallback-text user-avatar-fallback" hidden>{{ user.initials }}</span>
+    {% else %}
+    <span class="avatar-fallback-text">{{ user.initials }}</span>
+    {% endif %}
+</span>
+{%- endmacro %}

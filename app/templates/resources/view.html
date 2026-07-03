@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.title }} - UniLink{% endblock %}
+{% block content %}
+<div class="card-cs">
+    <div class="card-cs-header">{{ resource.title }}</div>
+    <div class="card-cs-body">
+        <div class="resource-detail-head">
+            <div class="resource-icon large">{{ resource.file_type|upper }}</div>
+            <div>
+                <p>{{ resource.description or 'No description.' }}</p>
+                <p class="text-secondary small mb-0">
+                    Category: {{ resource.category }} -
+                    Size: {{ (resource.file_size / 1024)|round(1) }} KB -
+                    Downloads: {{ resource.download_count }}
+                </p>
+            </div>
+        </div>
+        <div class="resource-detail-actions">
+            <a href="{{ url_for('resources.download', resource_id=resource.id) }}" class="btn btn-cs-primary">Download now</a>
+            <a href="{{ url_for('communities.view', slug=resource.community.slug) }}" class="btn btn-cs-outline">r/{{ resource.community.slug }}</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

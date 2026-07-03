@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Rate Limited - UniLink{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1>429</h1>
+    <p class="text-secondary">Too many requests. Please slow down and try again later.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-cs-primary">Go Home</a>
+</div>
+{% endblock %}
+
