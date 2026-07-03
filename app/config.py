@@ -4,12 +4,19 @@ from datetime import timedelta
 basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
 
+def _database_uri(default_filename='dev.db'):
+    uri = os.environ.get('DATABASE_URL')
+    if not uri:
+        return 'sqlite:///' + os.path.join(basedir, default_filename)
+
+    if uri.startswith('postgres://'):
+        uri = uri.replace('postgres://', 'postgresql://', 1)
+    return uri
+
+
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'DATABASE_URL',
-        'postgresql://unilink:unilink@localhost:5432/unilink',
-    )
+    SQLALCHEMY_DATABASE_URI = _database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         'pool_pre_ping': True,
@@ -68,10 +75,7 @@ class Config:
 class DevelopmentConfig(Config):
     DEBUG = True
     TESTING = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'DEV_DATABASE_URL',
-        'sqlite:///' + os.path.join(basedir, 'dev.db'),
-    )
+    SQLALCHEMY_DATABASE_URI = _database_uri()
 
 
 class ProductionConfig(Config):

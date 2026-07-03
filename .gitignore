@@ -19,3 +19,5 @@ dist/
 build/
 uploads/
 *.log
+
+/app/generated/prisma
